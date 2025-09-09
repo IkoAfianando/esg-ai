@@ -1,0 +1,2 @@
+{"_id": {"$oid": "675680000000000000000001"}, "machineId": "M001", "name": "Press 1", "class": "Variant 4000", "locationId": "L001", "location": "Line A", "status": "Active"}
+{"_id": {"$oid": "675680000000000000000002"}, "machineId": "M002", "name": "Press 2", "class": "50 Ton", "locationId": "L002", "location": "Line B", "status": "Active"}

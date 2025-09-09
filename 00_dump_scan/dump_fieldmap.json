@@ -1,0 +1,222 @@
+{
+  "esg_field_mapping": {
+    "production_data": {
+      "source_collection": "timerlogs",
+      "fields": {
+        "production_volume": {
+          "field_path": "details.tons",
+          "data_type": "double",
+          "unit": "tons",
+          "quality": "high",
+          "sample_values": [0.22649850000000002, 47.145, 3.7731]
+        },
+        "cycle_time": {
+          "field_path": "time",
+          "data_type": "int",
+          "unit": "seconds",
+          "quality": "high",
+          "sample_values": [8, 7, 54, 623.178]
+        },
+        "target_production_rate": {
+          "field_path": "details.targetRate",
+          "data_type": "double/int",
+          "unit": "units_per_hour",
+          "quality": "high",
+          "sample_values": [60, 133.33, 15]
+        },
+        "efficiency_status": {
+          "field_path": "status",
+          "data_type": "string",
+          "unit": "categorical",
+          "quality": "high",
+          "sample_values": ["Gain", "Loss", "New Session", "End Production"]
+        },
+        "machine_runtime": {
+          "field_path": "startedAt,endedAt",
+          "data_type": "timestamp",
+          "unit": "milliseconds_epoch",
+          "quality": "high",
+          "calculation": "endedAt - startedAt"
+        }
+      }
+    },
+    "equipment_data": {
+      "source_collection": "machines",
+      "fields": {
+        "machine_identifier": {
+          "field_path": "_id",
+          "data_type": "ObjectId",
+          "unit": "identifier",
+          "quality": "high"
+        },
+        "machine_name": {
+          "field_path": "name",
+          "data_type": "string",
+          "unit": "name",
+          "quality": "high",
+          "sample_values": ["1225-1", "50 Ton", "Variant 4000", "Variant 6000", "RP1225"]
+        },
+        "machine_class": {
+          "field_path": "machineClassId",
+          "data_type": "ObjectId",
+          "unit": "identifier",
+          "quality": "high"
+        },
+        "location": {
+          "field_path": "locationId",
+          "data_type": "ObjectId",
+          "unit": "identifier",
+          "quality": "high"
+        }
+      }
+    },
+    "material_usage": {
+      "source_collection": "parts",
+      "fields": {
+        "finished_product_weight_tons": {
+          "field_path": "finishGoodWeightTons",
+          "data_type": "double",
+          "unit": "tons",
+          "quality": "medium",
+          "sample_values": [0.73, 4.339]
+        },
+        "finished_product_weight_pounds": {
+          "field_path": "finishGoodWeightPounds",
+          "data_type": "int",
+          "unit": "pounds",
+          "quality": "medium",
+          "sample_values": [1460, 8678]
+        },
+        "scrap_weight": {
+          "field_path": "cageWeightScrap",
+          "data_type": "int/null",
+          "unit": "weight_units_unknown",
+          "quality": "low",
+          "notes": "Many null values, units unclear"
+        },
+        "actual_material_weight": {
+          "field_path": "cageWeightActual",
+          "data_type": "int/null",
+          "unit": "weight_units_unknown",
+          "quality": "low",
+          "notes": "Many null values, units unclear"
+        },
+        "production_time_target": {
+          "field_path": "time",
+          "data_type": "int",
+          "unit": "seconds",
+          "quality": "medium",
+          "sample_values": [120, 200, 10]
+        }
+      }
+    }
+  },
+  "missing_esg_fields": {
+    "energy_consumption": {
+      "placeholder_approach": "estimate_from_machine_runtime",
+      "required_fields": [
+        {
+          "field_name": "kwh_per_cycle",
+          "data_type": "double",
+          "unit": "kilowatt_hours",
+          "estimation_method": "machine_class_power_rating * runtime_hours"
+        },
+        {
+          "field_name": "fuel_consumption",
+          "data_type": "double", 
+          "unit": "cubic_meters_natural_gas",
+          "estimation_method": "heating_process_proxy"
+        }
+      ]
+    },
+    "emissions_factors": {
+      "placeholder_approach": "use_regional_grid_factors",
+      "required_fields": [
+        {
+          "field_name": "co2_per_kwh",
+          "data_type": "double",
+          "unit": "kg_co2_per_kwh",
+          "default_value": 0.4,
+          "source": "US_EPA_regional_average"
+        },
+        {
+          "field_name": "co2_per_cubic_meter_gas",
+          "data_type": "double", 
+          "unit": "kg_co2_per_m3",
+          "default_value": 2.0,
+          "source": "IPCC_emission_factor"
+        }
+      ]
+    },
+    "water_usage": {
+      "placeholder_approach": "industry_benchmark_estimation",
+      "required_fields": [
+        {
+          "field_name": "water_per_ton",
+          "data_type": "double",
+          "unit": "liters_per_ton_product",
+          "default_value": 1000,
+          "source": "pipe_manufacturing_benchmark"
+        }
+      ]
+    }
+  },
+  "calculation_formulas": {
+    "production_efficiency": {
+      "formula": "(details.targetRate * time) / details.tons",
+      "unit": "efficiency_ratio",
+      "description": "Actual vs target production efficiency"
+    },
+    "estimated_co2_per_ton": {
+      "formula": "(estimated_kwh * co2_per_kwh + estimated_gas_m3 * co2_per_m3) / details.tons",
+      "unit": "kg_co2_per_ton",
+      "description": "Carbon footprint per ton of product"
+    },
+    "machine_utilization": {
+      "formula": "SUM(endedAt - startedAt) / total_available_time",
+      "unit": "percentage",
+      "description": "Equipment utilization rate"
+    },
+    "waste_ratio": {
+      "formula": "cageWeightScrap / (cageWeightActual + cageWeightScrap)",
+      "unit": "percentage",
+      "description": "Material waste percentage",
+      "notes": "Limited by data quality in scrap tracking"
+    }
+  },
+  "data_normalization_requirements": {
+    "time_standardization": {
+      "source_format": "epoch_milliseconds",
+      "target_format": "ISO_8601_datetime",
+      "timezone": "America/Chicago"
+    },
+    "weight_standardization": {
+      "source_units": ["tons", "pounds"],
+      "target_unit": "metric_tons",
+      "conversion_factors": {
+        "pounds_to_tons": 0.000453592
+      }
+    },
+    "aggregation_periods": [
+      "hourly",
+      "daily", 
+      "weekly",
+      "monthly"
+    ]
+  },
+  "validation_rules": {
+    "production_volume_bounds": {
+      "min_tons": 0.001,
+      "max_tons": 100,
+      "validation": "details.tons > 0 AND details.tons < 100"
+    },
+    "time_bounds": {
+      "min_seconds": 1,
+      "max_seconds": 86400,
+      "validation": "time > 0 AND time < 86400"
+    },
+    "efficiency_logic": {
+      "validation": "(status = 'Gain' AND actual_rate >= target_rate) OR (status = 'Loss' AND actual_rate < target_rate)"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+{"_id": {"$oid": "675680000000000000000001"}, "partId": "P001", "name": "Pipe Section A", "finishGoodWeightTons": 25.0, "finishGoodWeightPounds": 55000, "cageWeightActual": 26.5, "cageWeightScrap": 1.5, "manufactureCost": 1250.00}
+{"_id": {"$oid": "675680000000000000000002"}, "partId": "P002", "name": "Pipe Section B", "finishGoodWeightTons": 22.0, "finishGoodWeightPounds": 48400, "cageWeightActual": 23.2, "cageWeightScrap": 1.2, "manufactureCost": 1100.00}

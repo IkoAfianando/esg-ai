@@ -28,10 +28,10 @@ ENV/
 env/
 
 # Data files (large BSON dumps, raw data)
-*.bson
-*_raw.json
-dump_*.json
-*.dump
+# *.bson
+# *_raw.json
+# dump_*.json
+# *.dump
 
 # Generated outputs (regenerate from pipeline)
 30_outputs/*.csv
